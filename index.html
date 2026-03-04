@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>🧩 ألغاز - لعبة الذكاء</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#070b14;--card:#0e1525;--card2:#162035;--cyan:#00d4ff;--gold:#ffd60a;--pink:#ff6b9d;--green:#00e676;--text:#e8f4ff;--muted:#5a7a9a;--border:#1e3050;--radius:20px}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow:hidden}
+.stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.star{position:absolute;background:white;border-radius:50%;animation:twinkle var(--d,2s) var(--delay,0s) infinite}
+@keyframes twinkle{0%,100%{opacity:.2;transform:scale(1)}50%{opacity:1;transform:scale(1.5)}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.2)}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes matchPop{0%{transform:rotateY(180deg) scale(1)}50%{transform:rotateY(180deg) scale(1.18)}100%{transform:rotateY(180deg) scale(1)}}
+
+.page{display:none;position:fixed;inset:0;z-index:10;overflow-y:auto;flex-direction:column}
+.page.active{display:flex;animation:fadeUp .3s ease}
+
+/* HOME */
+#homePage{align-items:center;justify-content:center;padding:28px 20px}
+.home-glow{position:absolute;top:15%;left:50%;transform:translateX(-50%);width:280px;height:280px;background:radial-gradient(circle,rgba(0,212,255,.1),transparent 70%);pointer-events:none}
+.home-logo{font-size:5rem;margin-bottom:6px;animation:float 3s ease-in-out infinite;filter:drop-shadow(0 0 24px rgba(0,212,255,.5));text-align:center}
+.home-title{font-size:2.2rem;font-weight:900;text-align:center;margin-bottom:6px;background:linear-gradient(135deg,var(--cyan),var(--gold));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.home-sub{font-size:.82rem;color:var(--muted);text-align:center;margin-bottom:36px}
+.mode-cards{display:flex;flex-direction:column;gap:12px;width:100%;max-width:360px}
+.mode-card{background:var(--card);border:1.5px solid var(--border);border-radius:var(--radius);padding:16px 18px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:all .2s;position:relative;overflow:hidden}
+.mode-card:active{transform:scale(.96);border-color:var(--cyan)}
+.mode-emoji{font-size:2.4rem;flex-shrink:0}
+.mode-info{flex:1}
+.mode-name{font-size:.98rem;font-weight:900;margin-bottom:2px}
+.mode-desc{font-size:.72rem;color:var(--muted)}
+.mode-arrow{color:var(--muted);font-size:1rem}
+.mode-badge{position:absolute;top:8px;left:10px;padding:2px 8px;border-radius:20px;font-size:.58rem;font-weight:900}
+.badge-new{background:rgba(0,230,118,.15);color:var(--green);border:1px solid rgba(0,230,118,.3)}
+.badge-hot{background:rgba(255,107,157,.15);color:var(--pink);border:1px solid rgba(255,107,157,.3)}
+
+/* TOPBAR */
+.game-topbar{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:rgba(7,11,20,.95);position:sticky;top:0;z-index:50;backdrop-filter:blur(10px);flex-shrink:0}
+.game-title{font-size:.95rem;font-weight:900;color:var(--cyan)}
+.back-btn{background:var(--card2);border:1px solid var(--border);color:var(--text);width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:.85rem;display:flex;align-items:center;justify-content:center}
+.stats-row{display:flex;gap:8px}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:4px 10px;text-align:center}
+.stat-num{font-size:.9rem;font-weight:900;color:var(--gold)}
+.stat-lbl{font-size:.5rem;color:var(--muted)}
+
+/* MEMORY GAME */
+.memory-grid{display:grid;gap:10px;padding:12px 14px 24px;flex:1;align-content:start}
+.mem-card{aspect-ratio:1;border-radius:14px;cursor:pointer;position:relative;transform-style:preserve-3d;transition:transform .4s}
+.mem-card.flipped{transform:rotateY(180deg)}
+.mem-card.matched{animation:matchPop .4s ease forwards;transform:rotateY(180deg)}
+.card-face{position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;font-size:2rem}
+.card-back{background:linear-gradient(135deg,var(--card),var(--card2));border:1.5px solid var(--border);color:var(--muted);font-size:1.3rem;font-weight:900}
+.card-front{background:linear-gradient(135deg,var(--card2),#1e2d45);border:2px solid var(--cyan);transform:rotateY(180deg)}
+.card-front.matched-style{border-color:var(--green);background:linear-gradient(135deg,#071a0d,#0d2e15)}
+.level-bar{padding:8px 14px;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.level-txt{font-size:.7rem;color:var(--muted);white-space:nowrap}
+.level-track{flex:1;height:5px;background:var(--border);border-radius:4px;overflow:hidden}
+.level-fill{height:100%;background:linear-gradient(90deg,var(--cyan),var(--gold));transition:width .6s}
+
+/* MATH GAME */
+.math-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:18px}
+.math-question-box{background:var(--card);border:2px solid var(--cyan);border-radius:24px;padding:28px 36px;text-align:center;width:100%;max-width:320px;box-shadow:0 0 40px rgba(0,212,255,.08)}
+.math-q{font-size:3rem;font-weight:900;direction:ltr;margin-bottom:8px}
+.math-timer-bar{width:100%;height:5px;background:var(--border);border-radius:4px;overflow:hidden;margin-top:10px}
+.math-timer-fill{height:100%;border-radius:4px;transition:width .1s linear}
+.math-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:320px}
+.math-opt{background:var(--card);border:1.5px solid var(--border);border-radius:16px;padding:16px;font-family:'Tajawal',sans-serif;font-size:1.4rem;font-weight:900;color:var(--text);cursor:pointer;transition:all .18s;direction:ltr}
+.math-opt:active{transform:scale(.93)}
+.math-opt.correct{background:rgba(0,230,118,.12);border-color:var(--green);color:var(--green)}
+.math-opt.wrong{background:rgba(255,107,157,.12);border-color:var(--pink);color:var(--pink);animation:shake .3s ease}
+.math-lives{display:flex;gap:5px;font-size:1.4rem;justify-content:center}
+.math-combo{font-size:.78rem;color:var(--gold);font-weight:700;min-height:20px;text-align:center}
+
+/* WORD GAME */
+.word-body{flex:1;display:flex;flex-direction:column;align-items:center;padding:18px;gap:14px}
+.word-clue-box{background:var(--card);border:1.5px solid var(--border);border-radius:20px;padding:18px;text-align:center;width:100%;max-width:340px}
+.word-clue-emoji{font-size:3.2rem;margin-bottom:6px}
+.word-clue-txt{font-size:.82rem;color:var(--muted)}
+.word-slots{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:340px}
+.word-slot{width:42px;height:48px;border-radius:10px;background:var(--card);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:900;transition:all .2s}
+.word-slot.filled{border-color:var(--cyan);color:var(--cyan)}
+.word-slot.correct{border-color:var(--green);color:var(--green);background:rgba(0,230,118,.08)}
+.word-slot.wrong-slot{border-color:var(--pink);animation:shake .3s ease}
+.word-letters{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;max-width:340px}
+.word-letter{width:42px;height:42px;border-radius:10px;background:var(--card2);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:900;cursor:pointer;transition:all .18s}
+.word-letter:active{transform:scale(.88)}
+.word-letter.used{opacity:.3;pointer-events:none}
+.word-hint-btn{background:rgba(255,214,10,.1);border:1px solid rgba(255,214,10,.3);color:var(--gold);padding:8px 20px;border-radius:20px;font-family:'Tajawal',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer}
+.word-clear-btn{background:rgba(255,107,157,.1);border:1px solid rgba(255,107,157,.3);color:var(--pink);padding:8px 20px;border-radius:20px;font-family:'Tajawal',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer}
+.word-btns{display:flex;gap:10px}
+
+/* SEQUENCE GAME */
+.seq-body{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:20px}
+.seq-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:100%;max-width:300px}
+.seq-btn{height:130px;border-radius:20px;border:none;cursor:pointer;font-size:2.8rem;display:flex;align-items:center;justify-content:center;transition:all .15s;opacity:.5;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.seq-btn.active{opacity:1;transform:scale(1.06);box-shadow:0 0 30px currentColor}
+.seq-btn:nth-child(1){background:linear-gradient(135deg,#1a0a2a,#2d1045);color:#c084fc}
+.seq-btn:nth-child(2){background:linear-gradient(135deg,#0a1a2a,#104530);color:#00e676}
+.seq-btn:nth-child(3){background:linear-gradient(135deg,#1a1a0a,#2d2a10);color:#ffd60a}
+.seq-btn:nth-child(4){background:linear-gradient(135deg,#1a0a0a,#2d1010);color:#ff6b9d}
+.seq-status{font-size:.85rem;font-weight:700;color:var(--muted);text-align:center;min-height:24px}
+.seq-round{font-size:1.1rem;font-weight:900;color:var(--gold);text-align:center}
+.seq-watch-badge{background:rgba(0,212,255,.12);border:1px solid rgba(0,212,255,.3);color:var(--cyan);padding:6px 18px;border-radius:20px;font-size:.78rem;font-weight:700;text-align:center}
+
+/* RESULT OVERLAY */
+.result-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:200;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
+.result-overlay.show{display:flex;animation:fadeUp .3s ease}
+.result-emoji{font-size:5rem;margin-bottom:12px;animation:pop 1s infinite}
+.result-title{font-size:1.8rem;font-weight:900;margin-bottom:6px}
+.result-sub{font-size:.88rem;color:var(--muted);margin-bottom:8px}
+.result-score{font-size:2.5rem;font-weight:900;color:var(--gold);margin-bottom:24px}
+.result-btns{display:flex;gap:12px}
+.result-btn{padding:13px 28px;border-radius:var(--radius);border:none;font-family:'Tajawal',sans-serif;font-size:.92rem;font-weight:900;cursor:pointer}
+.btn-primary{background:linear-gradient(135deg,var(--cyan),#0099bb);color:#000}
+.btn-secondary{background:var(--card);border:1.5px solid var(--border);color:var(--text)}
+
+/* TOAST */
+.toast{position:fixed;top:72px;left:50%;transform:translateX(-50%);padding:10px 22px;border-radius:20px;font-size:.82rem;font-weight:700;z-index:999;opacity:0;transition:opacity .3s;pointer-events:none;white-space:nowrap;background:var(--green);color:#000}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+
+<div class="stars" id="stars"></div>
+<div class="toast" id="toast"></div>
+<div class="result-overlay" id="resultOverlay">
+  <div class="result-emoji" id="rEmoji">🎉</div>
+  <div class="result-title" id="rTitle"></div>
+  <div class="result-sub" id="rSub"></div>
+  <div class="result-score" id="rScore"></div>
+  <div class="result-btns">
+    <button class="result-btn btn-primary" id="rRetry" onclick="retryGame()">🔄 مرة ثانية</button>
+    <button class="result-btn btn-secondary" onclick="goHome()">🏠 الرئيسية</button>
+  </div>
+</div>
+
+<!-- HOME -->
+<div class="page active" id="homePage">
+  <div class="home-glow"></div>
+  <div class="home-logo">🧩</div>
+  <div class="home-title">ألـغـاز</div>
+  <div class="home-sub">تحدى عقلك وسجل أعلى النقاط!</div>
+  <div class="mode-cards">
+    <div class="mode-card" onclick="startMemory()">
+      <div class="mode-emoji">🃏</div>
+      <div class="mode-info"><div class="mode-name">لعبة الذاكرة</div><div class="mode-desc">اقلب البطاقات واعثر على الأزواج المتشابهة</div></div>
+      <div class="mode-arrow">←</div>
+    </div>
+    <div class="mode-card" onclick="startMath()">
+      <div class="mode-badge badge-hot">🔥 الأشهر</div>
+      <div class="mode-emoji">🔢</div>
+      <div class="mode-info"><div class="mode-name">تحدي الأرقام</div><div class="mode-desc">أجب على مسائل الرياضيات بسرعة قبل انتهاء الوقت</div></div>
+      <div class="mode-arrow">←</div>
+    </div>
+    <div class="mode-card" onclick="startWord()">
+      <div class="mode-emoji">🔤</div>
+      <div class="mode-info"><div class="mode-name">كلمة مخفية</div><div class="mode-desc">رتب الحروف لتكوّن الكلمة الصحيحة من التلميح</div></div>
+      <div class="mode-arrow">←</div>
+    </div>
+    <div class="mode-card" onclick="startSequence()">
+      <div class="mode-badge badge-new">✨ جديد</div>
+      <div class="mode-emoji">🌈</div>
+      <div class="mode-info"><div class="mode-name">تسلسل الألوان</div><div class="mode-desc">احفظ التسلسل وكرره — كل جولة أصعب من السابقة!</div></div>
+      <div class="mode-arrow">←</div>
+    </div>
+  </div>
+</div>
+
+<!-- MEMORY -->
+<div class="page" id="memoryPage">
+  <div class="game-topbar">
+    <button class="back-btn" onclick="goHome()">✕</button>
+    <div class="game-title">🃏 لعبة الذاكرة</div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-num" id="memMoves">0</div><div class="stat-lbl">خطوة</div></div>
+      <div class="stat-box"><div class="stat-num" id="memPairs">0</div><div class="stat-lbl">زوج</div></div>
+    </div>
+  </div>
+  <div class="level-bar">
+    <div class="level-txt" id="memLevelTxt">المستوى 1</div>
+    <div class="level-track"><div class="level-fill" id="memLevelFill" style="width:0%"></div></div>
+  </div>
+  <div class="memory-grid" id="memoryGrid"></div>
+</div>
+
+<!-- MATH -->
+<div class="page" id="mathPage">
+  <div class="game-topbar">
+    <button class="back-btn" onclick="goHome()">✕</button>
+    <div class="game-title">🔢 تحدي الأرقام</div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-num" id="mathScore">0</div><div class="stat-lbl">نقطة</div></div>
+      <div class="stat-box"><div class="stat-num" id="mathLives">❤️❤️❤️</div><div class="stat-lbl">حياة</div></div>
+    </div>
+  </div>
+  <div class="math-body">
+    <div class="math-combo" id="mathCombo"></div>
+    <div class="math-question-box">
+      <div class="math-q" id="mathQ">2 + 2 = ?</div>
+      <div class="math-timer-bar"><div class="math-timer-fill" id="mathTimerFill" style="width:100%;background:linear-gradient(90deg,var(--green),var(--cyan))"></div></div>
+    </div>
+    <div class="math-opts" id="mathOpts"></div>
+  </div>
+</div>
+
+<!-- WORD -->
+<div class="page" id="wordPage">
+  <div class="game-topbar">
+    <button class="back-btn" onclick="goHome()">✕</button>
+    <div class="game-title">🔤 كلمة مخفية</div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-num" id="wordScore">0</div><div class="stat-lbl">نقطة</div></div>
+      <div class="stat-box"><div class="stat-num" id="wordLevel">1</div><div class="stat-lbl">مستوى</div></div>
+    </div>
+  </div>
+  <div class="word-body">
+    <div class="word-clue-box">
+      <div class="word-clue-emoji" id="wordEmoji">🐕</div>
+      <div class="word-clue-txt" id="wordClue">تلميح: حيوان أليف وفي</div>
+    </div>
+    <div class="word-slots" id="wordSlots"></div>
+    <div class="word-letters" id="wordLetters"></div>
+    <div class="word-btns">
+      <button class="word-hint-btn" onclick="useHint()">💡 تلميح (-5)</button>
+      <button class="word-clear-btn" onclick="clearWord()">🗑️ مسح</button>
+    </div>
+  </div>
+</div>
+
+<!-- SEQUENCE -->
+<div class="page" id="sequencePage">
+  <div class="game-topbar">
+    <button class="back-btn" onclick="goHome()">✕</button>
+    <div class="game-title">🌈 تسلسل الألوان</div>
+    <div class="stats-row">
+      <div class="stat-box"><div class="stat-num" id="seqRound">1</div><div class="stat-lbl">جولة</div></div>
+      <div class="stat-box"><div class="stat-num" id="seqScore">0</div><div class="stat-lbl">نقطة</div></div>
+    </div>
+  </div>
+  <div class="seq-body">
+    <div class="seq-round" id="seqRoundTxt">جولة 1 — انتبه!</div>
+    <div class="seq-grid">
+      <button class="seq-btn" id="sb0" onclick="seqPress(0)">🟣</button>
+      <button class="seq-btn" id="sb1" onclick="seqPress(1)">🟢</button>
+      <button class="seq-btn" id="sb2" onclick="seqPress(2)">🟡</button>
+      <button class="seq-btn" id="sb3" onclick="seqPress(3)">🔴</button>
+    </div>
+    <div class="seq-watch-badge" id="seqWatchBadge">👀 شاهد التسلسل...</div>
+    <div class="seq-status" id="seqStatus"></div>
+  </div>
+</div>
+
+<script>
+// ===== STARS =====
+(function(){
+  const c=document.getElementById('stars');
+  for(let i=0;i<60;i++){
+    const s=document.createElement('div');
+    s.className='star';
+    const sz=Math.random()*2+1;
+    s.style.cssText=`width:${sz}px;height:${sz}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--d:${2+Math.random()*3}s;--delay:${Math.random()*3}s`;
+    c.appendChild(s);
+  }
+})();
+
+// ===== UTILS =====
+let currentGame='';
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+function goHome(){
+  clearAllTimers();
+  document.getElementById('resultOverlay').classList.remove('show');
+  showPage('homePage');
+}
+function showToast(msg,color='#00e676'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.style.background=color;t.style.color=color==='#ffd60a'?'#000':'#000';
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);
+}
+function showResult(emoji,title,sub,score){
+  const o=document.getElementById('resultOverlay');
+  document.getElementById('rEmoji').textContent=emoji;
+  document.getElementById('rTitle').textContent=title;
+  document.getElementById('rSub').textContent=sub;
+  document.getElementById('rScore').textContent=score;
+  o.classList.add('show');
+}
+function retryGame(){
+  document.getElementById('resultOverlay').classList.remove('show');
+  if(currentGame==='memory')startMemory();
+  else if(currentGame==='math')startMath();
+  else if(currentGame==='word')startWord();
+  else if(currentGame==='sequence')startSequence();
+}
+let allTimers=[];
+function safeInterval(fn,ms){const id=setInterval(fn,ms);allTimers.push(id);return id;}
+function safeTimeout(fn,ms){const id=setTimeout(fn,ms);allTimers.push(id);return id;}
+function clearAllTimers(){allTimers.forEach(id=>{clearInterval(id);clearTimeout(id);});allTimers=[];}
+
+// ===== MEMORY GAME =====
+const memEmojis=['🍕','🚀','🎸','🐉','💎','⚡','🌊','🦋','🎯','🍓','🦁','🌙'];
+let memCards=[],memFlipped=[],memMatched=0,memMoves=0,memLevel=1,memLocked=false;
+function startMemory(){
+  currentGame='memory';
+  memLevel=1;memMoves=0;memMatched=0;memFlipped=[];memLocked=false;
+  document.getElementById('memMoves').textContent=0;
+  document.getElementById('memPairs').textContent=0;
+  showPage('memoryPage');
+  buildMemoryLevel();
+}
+function buildMemoryLevel(){
+  const pairs=memLevel+2<=6?memLevel+2:6;
+  const emojis=memEmojis.slice(0,pairs);
+  memCards=[...emojis,...emojis].sort(()=>Math.random()-.5);
+  memMatched=0;memFlipped=[];memLocked=false;
+  document.getElementById('memLevelTxt').textContent='المستوى '+memLevel;
+  document.getElementById('memLevelFill').style.width=((memLevel-1)/5*100)+'%';
+  const cols=pairs<=4?2:pairs<=6?3:4;
+  const grid=document.getElementById('memoryGrid');
+  grid.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+  grid.innerHTML=memCards.map((_,i)=>`
+    <div class="mem-card" id="mc${i}" onclick="flipCard(${i})">
+      <div class="card-face card-back">?</div>
+      <div class="card-face card-front" id="mcf${i}">${memCards[i]}</div>
+    </div>`).join('');
+}
+function flipCard(i){
+  if(memLocked)return;
+  const card=document.getElementById('mc'+i);
+  if(card.classList.contains('flipped')||card.classList.contains('matched'))return;
+  card.classList.add('flipped');
+  memFlipped.push(i);
+  if(memFlipped.length===2){
+    memLocked=true;memMoves++;
+    document.getElementById('memMoves').textContent=memMoves;
+    const [a,b]=memFlipped;
+    if(memCards[a]===memCards[b]){
+      memMatched++;
+      document.getElementById('memPairs').textContent=memMatched;
+      document.getElementById('mc'+a).classList.add('matched');
+      document.getElementById('mc'+b).classList.add('matched');
+      document.getElementById('mcf'+a).classList.add('matched-style');
+      document.getElementById('mcf'+b).classList.add('matched-style');
+      memFlipped=[];memLocked=false;
+      showToast('✅ ممتاز!');
+      if(memMatched===memCards.length/2){
+        safeTimeout(()=>{
+          if(memLevel>=5)showResult('🏆','أنت بطل!','أكملت جميع المستويات',`${memLevel} مستوى / ${memMoves} خطوة`);
+          else{memLevel++;buildMemoryLevel();showToast('🎉 مستوى جديد!');}
+        },600);
+      }
+    } else {
+      safeTimeout(()=>{
+        document.getElementById('mc'+a).classList.remove('flipped');
+        document.getElementById('mc'+b).classList.remove('flipped');
+        memFlipped=[];memLocked=false;
+      },900);
+    }
+  }
+}
+
+// ===== MATH GAME =====
+let mathScore=0,mathLives=3,mathCombo=0,mathAnswer=0,mathTimer=null,mathTimerVal=100,mathDiff=1;
+function startMath(){
+  currentGame='math';
+  mathScore=0;mathLives=3;mathCombo=0;mathDiff=1;
+  document.getElementById('mathScore').textContent=0;
+  document.getElementById('mathLives').textContent='❤️❤️❤️';
+  document.getElementById('mathCombo').textContent='';
+  showPage('mathPage');
+  nextMathQ();
+}
+function nextMathQ(){
+  clearAllTimers();
+  const ops=['+','-','×'];
+  const op=mathDiff>=3?ops[Math.floor(Math.random()*3)]:ops[Math.floor(Math.random()*2)];
+  const max=mathDiff*5+5;
+  const a=Math.floor(Math.random()*max)+1;
+  const b=Math.floor(Math.random()*max)+1;
+  if(op==='+')mathAnswer=a+b;
+  else if(op==='-'){mathAnswer=Math.abs(a-b);const [x,y]=[Math.max(a,b),Math.min(a,b)];document.getElementById('mathQ').textContent=`${x} - ${y} = ?`;buildMathOpts(mathAnswer);startMathTimer();return;}
+  else{mathAnswer=a*b;}
+  document.getElementById('mathQ').textContent=`${a} ${op} ${b} = ?`;
+  buildMathOpts(mathAnswer);
+  startMathTimer();
+}
+function buildMathOpts(correct){
+  const opts=new Set([correct]);
+  while(opts.size<4){
+    const wrong=correct+Math.floor(Math.random()*10)-5;
+    if(wrong!==correct&&wrong>=0)opts.add(wrong);
+  }
+  const shuffled=[...opts].sort(()=>Math.random()-.5);
+  document.getElementById('mathOpts').innerHTML=shuffled.map(o=>`
+    <button class="math-opt" onclick="answerMath(${o},this)">${o}</button>`).join('');
+}
+function startMathTimer(){
+  mathTimerVal=100;
+  const speed=Math.max(30,80-mathDiff*8);
+  const fill=document.getElementById('mathTimerFill');
+  fill.style.width='100%';
+  fill.style.background='linear-gradient(90deg,var(--green),var(--cyan))';
+  mathTimer=safeInterval(()=>{
+    mathTimerVal-=1;
+    fill.style.width=mathTimerVal+'%';
+    if(mathTimerVal<30)fill.style.background='linear-gradient(90deg,var(--pink),#ff3366)';
+    if(mathTimerVal<=0){
+      clearInterval(mathTimer);
+      lostMathLife();
+    }
+  },speed);
+}
+function answerMath(val,btn){
+  clearAllTimers();
+  document.querySelectorAll('.math-opt').forEach(b=>b.onclick=null);
+  if(val===mathAnswer){
+    btn.classList.add('correct');
+    mathScore+=10+mathCombo*2;mathCombo++;mathDiff=Math.min(8,1+Math.floor(mathScore/50));
+    document.getElementById('mathScore').textContent=mathScore;
+    document.getElementById('mathCombo').textContent=mathCombo>=3?`🔥 كومبو × ${mathCombo}`:'';
+    showToast(mathCombo>=3?`🔥 كومبو × ${mathCombo}!`:'✅ صحيح!',mathCombo>=3?'#ffd60a':'#00e676');
+    safeTimeout(nextMathQ,700);
+  } else {
+    btn.classList.add('wrong');
+    document.querySelectorAll('.math-opt').forEach(b=>{if(parseInt(b.textContent)===mathAnswer)b.classList.add('correct');});
+    mathCombo=0;document.getElementById('mathCombo').textContent='';
+    safeTimeout(lostMathLife,800);
+  }
+}
+function lostMathLife(){
+  mathLives--;
+  const hearts=['','❤️','❤️❤️','❤️❤️❤️'];
+  document.getElementById('mathLives').textContent=hearts[mathLives]||'💔';
+  if(mathLives<=0){showResult('😢','انتهت الحياة!','حاول مرة ثانية وسجل أعلى!',`${mathScore} نقطة`);}
+  else{showToast('💔 خسرت حياة!','#ff6b9d');safeTimeout(nextMathQ,500);}
+}
+
+// ===== WORD GAME =====
+const wordData=[
+  {word:'APPLE',emoji:'🍎',clue:'فاكهة حمراء أو خضراء'},
+  {word:'FISH',emoji:'🐟',clue:'حيوان يعيش في الماء'},
+  {word:'MOON',emoji:'🌙',clue:'يضيء الليل'},
+  {word:'STAR',emoji:'⭐',clue:'يلمع في السماء ليلاً'},
+  {word:'CAKE',emoji:'🎂',clue:'حلوى في المناسبات'},
+  {word:'BIRD',emoji:'🐦',clue:'ينتقل في الهواء بأجنحة'},
+  {word:'TREE',emoji:'🌳',clue:'نبات له جذع وأوراق'},
+  {word:'BOOK',emoji:'📚',clue:'مصدر المعرفة والقراءة'},
+  {word:'FIRE',emoji:'🔥',clue:'حار ويضيء الظلام'},
+  {word:'RAIN',emoji:'🌧️',clue:'يسقط من السماء'},
+  {word:'LION',emoji:'🦁',clue:'ملك الغابة'},
+  {word:'SHIP',emoji:'🚢',clue:'مركبة تسير على البحر'},
+  {word:'ROSE',emoji:'🌹',clue:'زهرة جميلة ذات أشواك'},
+  {word:'DRUM',emoji:'🥁',clue:'آلة موسيقية تُقرع'},
+  {word:'GOLD',emoji:'🥇',clue:'معدن ثمين لامع'},
+  {word:'WOLF',emoji:'🐺',clue:'حيوان بري في القصص'},
+  {word:'FROG',emoji:'🐸',clue:'حيوان يقفز ويحب الماء'},
+  {word:'KITE',emoji:'🪁',clue:'يطير في السماء بخيط'},
+];
+let wordScore=0,wordLevel=1,wordCurrent=null,wordGuess=[],wordUsed=[],wordHints=3;
+function startWord(){
+  currentGame='word';
+  wordScore=0;wordLevel=1;wordHints=3;
+  document.getElementById('wordScore').textContent=0;
+  document.getElementById('wordLevel').textContent=1;
+  showPage('wordPage');
+  nextWord();
+}
+function nextWord(){
+  const idx=Math.floor(Math.random()*wordData.length);
+  wordCurrent=wordData[idx];
+  wordGuess=[];wordUsed=[];
+  document.getElementById('wordEmoji').textContent=wordCurrent.emoji;
+  document.getElementById('wordClue').textContent='تلميح: '+wordCurrent.clue;
+  renderWordSlots();
+  renderWordLetters();
+}
+function renderWordSlots(){
+  document.getElementById('wordSlots').innerHTML=wordCurrent.word.split('').map((_,i)=>`
+    <div class="word-slot" id="ws${i}">${wordGuess[i]||''}</div>`).join('');
+  wordGuess.forEach((l,i)=>{if(l)document.getElementById('ws'+i).classList.add('filled');});
+}
+function renderWordLetters(){
+  const shuffled=[...wordCurrent.word].sort(()=>Math.random()-.5);
+  document.getElementById('wordLetters').innerHTML=shuffled.map((l,i)=>`
+    <div class="word-letter${wordUsed.includes(i)?' used':''}" onclick="pickLetter('${l}',${i})">${l}</div>`).join('');
+}
+function pickLetter(letter,idx){
+  if(wordGuess.length>=wordCurrent.word.length)return;
+  wordGuess.push(letter);wordUsed.push(idx);
+  renderWordSlots();renderWordLetters();
+  if(wordGuess.length===wordCurrent.word.length){
+    safeTimeout(checkWord,300);
+  }
+}
+function checkWord(){
+  const guess=wordGuess.join('');
+  if(guess===wordCurrent.word){
+    document.querySelectorAll('.word-slot').forEach(s=>{s.classList.add('correct');s.classList.remove('filled');});
+    const bonus=wordHints*2;
+    wordScore+=20+bonus;wordLevel++;
+    document.getElementById('wordScore').textContent=wordScore;
+    document.getElementById('wordLevel').textContent=wordLevel;
+    showToast('🎉 صحيح!');
+    safeTimeout(nextWord,1000);
+  } else {
+    document.querySelectorAll('.word-slot').forEach(s=>s.classList.add('wrong-slot'));
+    showToast('❌ خطأ! حاول مرة ثانية','#ff6b9d');
+    safeTimeout(()=>{clearWord();document.querySelectorAll('.word-slot').forEach(s=>s.classList.remove('wrong-slot'));},600);
+  }
+}
+function clearWord(){wordGuess=[];wordUsed=[];renderWordSlots();renderWordLetters();}
+function useHint(){
+  if(wordScore<5&&wordHints<=0){showToast('❌ لا يوجد نقاط كافية','#ff6b9d');return;}
+  const nextIdx=wordGuess.length;
+  if(nextIdx>=wordCurrent.word.length)return;
+  const correctLetter=wordCurrent.word[nextIdx];
+  const letterEls=document.querySelectorAll('.word-letter:not(.used)');
+  for(const el of letterEls){if(el.textContent===correctLetter){el.click();break;}}
+  wordScore=Math.max(0,wordScore-5);
+  document.getElementById('wordScore').textContent=wordScore;
+  showToast('💡 تلميح مستخدم (-5)','#ffd60a');
+}
+
+// ===== SEQUENCE GAME =====
+let seqSequence=[],seqPlayerTurn=false,seqStep=0,seqRound=1,seqScore=0,seqSpeed=700;
+function startSequence(){
+  currentGame='sequence';
+  seqSequence=[];seqRound=1;seqScore=0;seqSpeed=700;
+  document.getElementById('seqRound').textContent=1;
+  document.getElementById('seqScore').textContent=0;
+  showPage('sequencePage');
+  safeTimeout(addSeqStep,800);
+}
+function addSeqStep(){
+  seqSequence.push(Math.floor(Math.random()*4));
+  seqRound=seqSequence.length;
+  document.getElementById('seqRoundTxt').textContent=`جولة ${seqRound} — انتبه!`;
+  document.getElementById('seqWatchBadge').textContent='👀 شاهد التسلسل...';
+  document.getElementById('seqStatus').textContent='';
+  setSeqBtns(false);
+  playSeqSequence();
+}
+function playSeqSequence(){
+  let i=0;
+  const interval=safeInterval(()=>{
+    if(i>0)flashSeqBtn(seqSequence[i-1],false);
+    if(i<seqSequence.length){flashSeqBtn(seqSequence[i],true);i++;}
+    else{
+      clearInterval(interval);
+      safeTimeout(()=>{
+        flashSeqBtn(seqSequence[seqSequence.length-1],false);
+        seqPlayerTurn=true;seqStep=0;
+        setSeqBtns(true);
+        document.getElementById('seqWatchBadge').textContent='👆 دورك الآن!';
+        document.getElementById('seqRoundTxt').textContent=`كرر التسلسل (${seqSequence.length} ضغطة)`;
+      },seqSpeed);
+    }
+  },seqSpeed);
+}
+function flashSeqBtn(idx,on){
+  const btn=document.getElementById('sb'+idx);
+  btn.style.opacity=on?'1':'0.5';
+  btn.style.transform=on?'scale(1.1)':'scale(1)';
+  btn.style.boxShadow=on?'0 0 30px rgba(255,255,255,.3)':'none';
+}
+function setSeqBtns(enabled){
+  document.querySelectorAll('.seq-btn').forEach(b=>b.style.pointerEvents=enabled?'auto':'none');
+}
+function seqPress(idx){
+  if(!seqPlayerTurn)return;
+  flashSeqBtn(idx,true);
+  safeTimeout(()=>flashSeqBtn(idx,false),200);
+  if(idx===seqSequence[seqStep]){
+    seqStep++;
+    if(seqStep===seqSequence.length){
+      seqPlayerTurn=false;seqScore+=seqRound*10;
+      seqSpeed=Math.max(300,seqSpeed-30);
+      document.getElementById('seqScore').textContent=seqScore;
+      document.getElementById('seqStatus').textContent='✅ ممتاز!';
+      showToast('🎉 صحيح!');
+      safeTimeout(addSeqStep,1000);
+    }
+  } else {
+    seqPlayerTurn=false;setSeqBtns(false);
+    showToast('❌ خطأ!','#ff6b9d');
+    safeTimeout(()=>showResult('🎮','انتهت اللعبة!',`وصلت لجولة ${seqRound}`,`${seqScore} نقطة`),600);
+  }
+}
+
+// Start
+showPage('homePage');
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
